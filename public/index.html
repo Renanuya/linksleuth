@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LinkSleuth — is this message a scam?</title>
+<meta name="description" content="Paste a suspicious message. An AI agent opens the links for you and shows the evidence.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔎</text></svg>">
+<style>
+:root{--bg:#0d0f12;--card:#15181d;--line:#262b33;--ink:#eef1f5;--mute:#98a1ad;--accent:#7cf0c0;--bad:#ff6b6b;--warn:#ffc857;--ok:#7cf0c0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:56px 20px 80px}
+h1{font-size:clamp(28px,6vw,40px);letter-spacing:-.02em;line-height:1.15;margin:0 0 10px}
+p.lead{color:var(--mute);margin:0 0 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+textarea{width:100%;min-height:120px;resize:vertical;background:transparent;border:0;outline:0;color:var(--ink);font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:10px}
+button{font:inherit;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);padding:8px 12px;cursor:pointer}
+button:hover{color:var(--ink);border-color:#3a414c}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.go{background:var(--accent);border-color:var(--accent);color:#06231a;font-weight:650;padding:10px 18px}
+button.go:disabled{opacity:.5;cursor:wait}
+.samples{display:flex;gap:8px;flex-wrap:wrap}
+#steps{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:8px}
+#steps li{border-left:2px solid var(--line);padding:4px 0 4px 14px;animation:in .35s ease both}
+#steps b{font-weight:600}#steps small{display:block;color:var(--mute);overflow-wrap:anywhere}
+#steps li.hit{border-color:var(--warn)}
+#verdict{margin-top:22px;animation:in .4s ease both}
+.badge{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px;color:#14161a}
+.scam{background:var(--bad)}.suspicious{background:var(--warn)}.no_red_flags{background:var(--ok)}
+h2{margin:12px 0 6px;font-size:22px}
+ul{padding-left:20px}
+.meta{color:var(--mute);font-size:13px}
+footer{margin-top:36px;color:var(--mute);font-size:13px}
+a{color:var(--accent)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Got a strange message?<br>Don't tap it. Paste it.</h1>
+  <p class="lead">LinkSleuth opens the link for you, investigates where it really goes and shows you the evidence.</p>
+  <form class="card" id="form">
+    <textarea id="message" maxlength="2000" required aria-label="Suspicious message" placeholder="Paste the SMS, e-mail or chat message here…"></textarea>
+    <div class="row">
+      <div class="samples" id="samples"></div>
+      <button class="go" id="go">Investigate</button>
+    </div>
+  </form>
+  <ol id="steps" aria-live="polite"></ol>
+  <section id="verdict" class="card" hidden aria-live="polite"></section>
+  <footer>Messages are sent to an AI model to be analysed and are not stored by this app. Remove personal details first. No check can prove a message is safe. <a href="https://github.com/Renanuya/linksleuth">Source code</a></footer>
+</main>
+<script>
+const SAMPLES = {
+  "Parcel SMS (TR)": "PTT: Kargonuz adres eksikliği nedeniyle bekletiliyor. 12 saat içinde 9,90 TL ödeme yapmazsanız iade edilecektir: http://ptt-kargo-takip.top/odeme",
+  "Bank alert": "Your PayPal account is suspended. Verify your password immediately or it will be closed: http://paypal-secure-check.xyz/login",
+  "Normal message": "Lecture moved to room B204 tomorrow at 10:00. Slides are on https://www.google.com",
+};
+const NAMES = {read_wording:"Read the wording", check_address:"Checked the address", open_link:"Opened the link safely", domain_age:"Looked up the domain's age"};
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
+
+for (const [name, text] of Object.entries(SAMPLES)) {
+  const b = el("button", name); b.type = "button";
+  b.onclick = () => { $("message").value = text; $("form").requestSubmit(); };
+  $("samples").append(b);
+}
+
+function addStep({tool, input, result}) {
+  const flags = result.flags || [];
+  const li = el("li", "", flags.length ? "hit" : "");
+  li.append(el("b", NAMES[tool] || tool));
+  if (tool !== "read_wording") li.append(el("small", input));
+  let note = flags.map((f) => f.text).join(" ");
+  if (!note) {
+    if (tool === "open_link") note = result.reachable ? `Landed on ${result.finalUrl}${result.title ? ` — “${result.title}”` : ""}` : `Could not open it: ${result.reason}`;
+    else if (tool === "domain_age") note = result.known ? `Registered ${result.registered}.` : "Registration date is not public.";
+    else if (tool === "check_address") note = result.officialBrand ? `Official ${result.officialBrand} domain.` : "No trick found in the address.";
+    else note = "No pressure tactics found.";
+  }
+  li.append(el("small", note));
+  $("steps").append(li);
+}
+
+function showVerdict(v) {
+  const box = $("verdict");
+  box.replaceChildren(
+    el("span", {scam:"Likely scam", suspicious:"Suspicious", no_red_flags:"No red flags"}[v.verdict], `badge ${v.verdict}`),
+    el("h2", v.headline), el("p", v.explanation));
+  const list = el("ul"); v.actions.forEach((a) => list.append(el("li", a))); box.append(list);
+  box.append(el("p", `Risk score ${v.score}/100 · ${v.mode === "agent" ? "AI agent investigation" : "Rule-based check (AI model unavailable)"}`, "meta"));
+  box.hidden = false;
+}
+
+$("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if ($("go").disabled) return;
+  $("steps").replaceChildren(); $("verdict").hidden = true;
+  $("go").disabled = true; $("go").textContent = "Investigating…";
+  try {
+    const res = await fetch("/api/investigate", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({message:$("message").value})});
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Something went wrong.");
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buffer += value;
+      const lines = buffer.split("\n"); buffer = lines.pop();
+      for (const line of lines.filter(Boolean)) {
+        const data = JSON.parse(line);
+        if (data.type === "step") addStep(data);
+        else if (data.type === "verdict") showVerdict(data);
+        else throw new Error(data.error);
+      }
+    }
+  } catch (error) {
+    $("verdict").replaceChildren(el("p", error.message)); $("verdict").hidden = false;
+  } finally {
+    $("go").disabled = false; $("go").textContent = "Investigate";
+  }
+});
+</script>
+</body>
+</html>

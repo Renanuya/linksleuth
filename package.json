@@ -1,0 +1,7 @@
+{
+  "name": "linksleuth",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test", "dev": "node dev.js" },
+  "engines": { "node": ">=22" }
+}
