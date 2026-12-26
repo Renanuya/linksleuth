@@ -5,101 +5,193 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LinkSleuth — is this message a scam?</title>
 <meta name="description" content="Paste a suspicious message. An AI agent opens the links for you and shows the evidence.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔎</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237cf0c0' stroke-width='2.4' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='m20 20-4-4'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d0f12;--card:#15181d;--line:#262b33;--ink:#eef1f5;--mute:#98a1ad;--accent:#7cf0c0;--bad:#ff6b6b;--warn:#ffc857;--ok:#7cf0c0}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:680px;margin:0 auto;padding:56px 20px 80px}
-h1{font-size:clamp(28px,6vw,40px);letter-spacing:-.02em;line-height:1.15;margin:0 0 10px}
-p.lead{color:var(--mute);margin:0 0 28px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-textarea{width:100%;min-height:120px;resize:vertical;background:transparent;border:0;outline:0;color:var(--ink);font:inherit}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:10px}
-button{font:inherit;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);padding:8px 12px;cursor:pointer}
-button:hover{color:var(--ink);border-color:#3a414c}
-button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-button.go{background:var(--accent);border-color:var(--accent);color:#06231a;font-weight:650;padding:10px 18px}
-button.go:disabled{opacity:.5;cursor:wait}
-.samples{display:flex;gap:8px;flex-wrap:wrap}
-#steps{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:8px}
-#steps li{border-left:2px solid var(--line);padding:4px 0 4px 14px;animation:in .35s ease both}
-#steps b{font-weight:600}#steps small{display:block;color:var(--mute);overflow-wrap:anywhere}
-#steps li.hit{border-color:var(--warn)}
-#verdict{margin-top:22px;animation:in .4s ease both}
-.badge{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px;color:#14161a}
-.scam{background:var(--bad)}.suspicious{background:var(--warn)}.no_red_flags{background:var(--ok)}
-h2{margin:12px 0 6px;font-size:22px}
-ul{padding-left:20px}
-.meta{color:var(--mute);font-size:13px}
-footer{margin-top:36px;color:var(--mute);font-size:13px}
-a{color:var(--accent)}
-@keyframes in{from{opacity:0;transform:translateY(6px)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+:root{--bg:#08090b;--card:#101216;--card2:#15181e;--line:#232730;--ink:#f3f5f8;--mute:#8b93a1;--accent:#7cf0c0;--bad:#ff5d6c;--warn:#ffbe4d;--ok:#7cf0c0;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.55 Geist,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-30vh -20vw auto;height:80vh;pointer-events:none;background:radial-gradient(40% 50% at 50% 35%,rgba(124,240,192,.16),transparent 70%),radial-gradient(30% 40% at 68% 45%,rgba(110,140,255,.13),transparent 70%);animation:drift 14s ease-in-out infinite alternate;transition:opacity .6s}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(70% 55% at 50% 0,#000,transparent)}
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:28px 20px 72px}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:52px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.01em}
+.logo span{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--accent);color:#04180f}
+header a{display:flex;align-items:center;gap:6px;color:var(--mute);text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;transition:.2s}
+header a:hover{color:var(--ink);border-color:#3a404c}
+h1{text-align:center;font-size:clamp(34px,7vw,52px);line-height:1.04;letter-spacing:-.045em;font-weight:700}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--accent),#8fb4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{text-align:center;color:var(--mute);margin:16px auto 30px;max-width:440px;font-size:16px}
+.composer{position:relative;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(140deg,#3a4250,#1d2128 40%,#1d2128 70%,#2c5a4a) border-box;border:1px solid transparent;border-radius:20px;padding:16px 16px 12px;box-shadow:0 24px 70px -30px #000;transition:box-shadow .3s}
+.composer:focus-within{box-shadow:0 0 0 4px rgba(124,240,192,.09),0 24px 70px -30px #000}
+.composer.busy{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--a),#232730 60%,var(--accent),#8fb4ff,#232730) border-box;animation:spinborder 1.6s linear infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+textarea{display:block;width:100%;min-height:92px;resize:none;background:transparent;border:0;outline:0;color:var(--ink);font:inherit;font-size:15.5px}
+textarea::placeholder{color:#5d6470}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.count{color:#565d69;font:12px "Geist Mono",monospace}
+button{font:inherit;cursor:pointer}
+.go{display:flex;align-items:center;gap:8px;border:0;border-radius:12px;background:var(--accent);color:#04180f;font-weight:600;padding:10px 16px;transition:transform .2s var(--ease),filter .2s}
+.go:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.go:disabled{cursor:wait;filter:saturate(.5) brightness(.8);transform:none}
+.samples{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.samples button{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:7px 13px;font-size:13px;transition:.2s}
+.samples button:hover{color:var(--ink);border-color:#3b4250;transform:translateY(-1px)}
+.samples svg{width:15px;height:15px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#panel{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;animation:rise .5s var(--ease) both}
+.phead{display:flex;align-items:center;gap:9px;padding:13px 18px;border-bottom:1px solid var(--line);color:var(--mute);font:12px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:blink 1s infinite}
+#panel.done .dot{animation:none;background:#4b515d}
+#steps{list-style:none;padding:6px 18px}
+#steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;position:relative;animation:rise .45s var(--ease) both}
+#steps li+li::before{content:"";position:absolute;left:17px;top:-8px;height:16px;width:1px;background:var(--line)}
+.ic{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--card2);border:1px solid var(--line);color:var(--mute)}
+li.hit .ic{color:var(--warn);border-color:rgba(255,190,77,.35);background:rgba(255,190,77,.09)}
+li.wait .ic svg{animation:turn .9s linear infinite}
+#steps b{font-weight:500;display:block}
+#steps .url{font:12px "Geist Mono",monospace;color:#6f7785;overflow-wrap:anywhere}
+#steps p{color:var(--mute);font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}
+#verdict{--c:var(--ok);margin-top:14px;border-radius:20px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 11%,var(--card)),var(--card) 62%);padding:22px;animation:pop .55s var(--ease) both}
+#verdict.scam{--c:var(--bad)}#verdict.suspicious{--c:var(--warn)}
+.vtop{display:flex;gap:18px;align-items:center}
+.ring{position:relative;width:78px;height:78px;flex:none}
+.ring svg{width:78px;height:78px;transform:rotate(-90deg);stroke-width:7}
+.ring .track{stroke:rgba(255,255,255,.07)}
+.ring .val{stroke:var(--c);stroke-dasharray:201;stroke-dashoffset:201;transition:stroke-dashoffset 1s var(--ease)}
+.ring strong{position:absolute;inset:0;display:grid;place-items:center;font:600 20px "Geist Mono",monospace}
+.badge{display:inline-flex;align-items:center;gap:6px;color:var(--c);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.09em}
+.badge svg{width:15px;height:15px}
+h2{font-size:21px;line-height:1.25;letter-spacing:-.02em;margin-top:4px}
+.why{color:#c3c9d3;margin-top:16px}
+.actions{list-style:none;margin-top:16px;display:grid;gap:8px}
+.actions li{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.035);border-radius:12px;padding:10px 12px;font-size:14px}
+.actions svg{color:var(--c);margin-top:2px}
+.meta{margin-top:14px;color:#656d7a;font:11.5px "Geist Mono",monospace}
+footer{margin-top:28px;text-align:center;color:#5d6470;font-size:12.5px;line-height:1.7}
+[hidden]{display:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes spinborder{to{--a:360deg}}
+@keyframes drift{to{transform:translate3d(5vw,3vh,0) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Got a strange message?<br>Don't tap it. Paste it.</h1>
-  <p class="lead">LinkSleuth opens the link for you, investigates where it really goes and shows you the evidence.</p>
-  <form class="card" id="form">
-    <textarea id="message" maxlength="2000" required aria-label="Suspicious message" placeholder="Paste the SMS, e-mail or chat message here…"></textarea>
+  <header>
+    <div class="logo"><span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>LinkSleuth</div>
+    <a href="https://github.com/Renanuya/linksleuth"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>Source</a>
+  </header>
+  <h1>Don't tap it.<br><em>Paste it.</em></h1>
+  <p class="lead">An AI agent opens the suspicious link for you, digs into it and shows you the evidence.</p>
+  <form class="composer" id="form">
+    <textarea id="message" maxlength="2000" required aria-label="Suspicious message" placeholder="Paste the SMS, e-mail or chat message…"></textarea>
     <div class="row">
-      <div class="samples" id="samples"></div>
-      <button class="go" id="go">Investigate</button>
+      <span class="count" id="count">0 / 2000</span>
+      <button class="go" id="go"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span id="golabel">Investigate</span></button>
     </div>
   </form>
-  <ol id="steps" aria-live="polite"></ol>
-  <section id="verdict" class="card" hidden aria-live="polite"></section>
-  <footer>Messages are sent to an AI model to be analysed and are not stored by this app. Remove personal details first. No check can prove a message is safe. <a href="https://github.com/Renanuya/linksleuth">Source code</a></footer>
+  <div class="samples" id="samples"></div>
+  <section id="panel" hidden>
+    <div class="phead"><i class="dot"></i><span id="status">Investigating</span></div>
+    <ol id="steps" aria-live="polite"></ol>
+  </section>
+  <section id="verdict" hidden aria-live="polite"></section>
+  <footer>Messages are sent to an AI model and are not stored by this app. Remove personal details first.<br>No check can prove a message is safe.</footer>
 </main>
 <script>
-const SAMPLES = {
-  "Parcel SMS": "USPS: Your package is on hold due to an incomplete address. Pay the $1.99 redelivery fee within 12 hours or it will be returned: http://usps-parcel-track.top/pay",
-  "Bank alert": "Your PayPal account is suspended. Verify your password immediately or it will be closed: http://paypal-secure-check.xyz/login",
-  "Normal message": "Lecture moved to room B204 tomorrow at 10:00. Slides are on https://www.google.com",
+const P = {
+  parcel:'<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',
+  bank:'<path d="M3 10 12 4l9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/>',
+  read:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+  age:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  check:'<path d="M12 3 5 6v6c0 5 3 8 7 9 4-1 7-4 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  wait:'<path d="M12 3a9 9 0 1 0 9 9"/>',
+  alert:'<path d="M12 4 2 20h20zM12 10v4M12 17h.01"/>',
+  ok:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
 };
-const NAMES = {read_wording:"Read the wording", check_address:"Checked the address", open_link:"Opened the link safely", domain_age:"Looked up the domain's age"};
+const SAMPLES = {
+  "Parcel SMS": ["parcel", "USPS: Your package is on hold due to an incomplete address. Pay the $1.99 redelivery fee within 12 hours or it will be returned: http://usps-parcel-track.top/pay"],
+  "Bank alert": ["bank", "Your PayPal account is suspended. Verify your password immediately or it will be closed: http://paypal-secure-check.xyz/login"],
+  "Normal message": ["chat", "Lecture moved to room B204 tomorrow at 10:00. Slides are on https://www.google.com"],
+};
+const STEPS = {read_wording:["read","Reading the wording"], check_address:["check","Checking the address"], open_link:["link","Opening the link safely"], domain_age:["age","Looking up the domain's age"]};
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
+const icon = (name) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.innerHTML = P[name]; return s; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const show = (node) => node.scrollIntoView({behavior: calm ? "auto" : "smooth", block: "nearest"});
 
-for (const [name, text] of Object.entries(SAMPLES)) {
-  const b = el("button", name); b.type = "button";
-  b.onclick = () => { $("message").value = text; $("form").requestSubmit(); };
+for (const [name, [ico, text]] of Object.entries(SAMPLES)) {
+  const b = el("button"); b.type = "button"; b.append(icon(ico), name);
+  b.onclick = () => { $("message").value = text; count(); $("form").requestSubmit(); };
   $("samples").append(b);
 }
+const count = () => ($("count").textContent = `${$("message").value.length} / 2000`);
+$("message").addEventListener("input", count);
+$("message").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("form").requestSubmit(); });
 
-function addStep({tool, input, result}) {
+function stepRow(ico, title, cls) {
+  const li = el("li", "", cls), box = el("span", "", "ic"), body = el("div");
+  box.append(icon(ico)); body.append(el("b", title)); li.append(box, body);
+  return li;
+}
+async function addStep({tool, input, result}) {
   const flags = result.flags || [];
-  const li = el("li", "", flags.length ? "hit" : "");
-  li.append(el("b", NAMES[tool] || tool));
-  if (tool !== "read_wording") li.append(el("small", input));
+  const [ico, title] = STEPS[tool] || ["check", tool];
+  const li = stepRow(ico, title, "wait");
+  li.querySelector(".ic").replaceChildren(icon("wait"));
+  if (tool !== "read_wording") li.lastChild.append(el("div", input, "url"));
+  $("steps").append(li); show(li);
+  await sleep(calm ? 0 : 420);
   let note = flags.map((f) => f.text).join(" ");
   if (!note) {
-    if (tool === "open_link") note = result.reachable ? `Landed on ${result.finalUrl}${result.title ? ` — “${result.title}”` : ""}` : `Could not open it: ${result.reason}`;
+    if (tool === "open_link") note = result.reachable ? `Landed on ${result.finalUrl}${result.title ? ` — “${result.title}”` : ""}` : `Could not open it: ${result.reason || result.error}`;
     else if (tool === "domain_age") note = result.known ? `Registered ${result.registered}.` : "Registration date is not public.";
     else if (tool === "check_address") note = result.officialBrand ? `Official ${result.officialBrand} domain.` : "No trick found in the address.";
     else note = "No pressure tactics found.";
   }
-  li.append(el("small", note));
-  $("steps").append(li);
+  li.className = flags.length ? "hit" : "";
+  li.querySelector(".ic").replaceChildren(icon(ico));
+  li.lastChild.append(el("p", note));
+  show(li);
 }
 
 function showVerdict(v) {
-  const box = $("verdict");
-  box.replaceChildren(
-    el("span", {scam:"Likely scam", suspicious:"Suspicious", no_red_flags:"No red flags"}[v.verdict], `badge ${v.verdict}`),
-    el("h2", v.headline), el("p", v.explanation));
-  const list = el("ul"); v.actions.forEach((a) => list.append(el("li", a))); box.append(list);
-  box.append(el("p", `Risk score ${v.score}/100 · ${v.mode === "agent" ? "AI agent investigation" : "Rule-based check (AI model unavailable)"}`, "meta"));
+  const box = $("verdict"), [label, ico] = {scam:["Likely scam","alert"], suspicious:["Suspicious","alert"], no_red_flags:["No red flags","ok"]}[v.verdict];
+  box.className = v.verdict;
+  const ring = el("div", "", "ring");
+  ring.innerHTML = '<svg viewBox="0 0 78 78"><circle class="track" cx="39" cy="39" r="32"/><circle class="val" cx="39" cy="39" r="32"/></svg>';
+  const num = el("strong", "0"); ring.append(num);
+  const head = el("div"), badge = el("span", "", "badge"); badge.append(icon(ico), label); head.append(badge, el("h2", v.headline));
+  const top = el("div", "", "vtop"); top.append(ring, head);
+  const list = el("ul", "", "actions");
+  v.actions.forEach((a) => { const li = el("li"); li.append(icon("arrow"), el("span", a)); list.append(li); });
+  box.replaceChildren(top, el("p", v.explanation, "why"), list, el("p", `risk ${v.score}/100 · ${v.mode === "agent" ? "AI agent investigation" : "rule-based check (AI model unavailable)"}`, "meta"));
   box.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => (ring.querySelector(".val").style.strokeDashoffset = 201 - 2.01 * v.score)));
+  const start = performance.now();
+  (function tick(now) { const k = Math.min(1, Math.max(0, (now - start) / 900)); num.textContent = Math.round(v.score * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(tick); })(start);
+  setTimeout(() => box.scrollIntoView({behavior: calm ? "auto" : "smooth", block: "end"}), 60);
 }
 
 $("form").addEventListener("submit", async (event) => {
   event.preventDefault();
   if ($("go").disabled) return;
   $("steps").replaceChildren(); $("verdict").hidden = true;
-  $("go").disabled = true; $("go").textContent = "Investigating…";
+  $("panel").hidden = false; $("panel").className = ""; $("status").textContent = "Investigating";
+  $("go").disabled = true; $("golabel").textContent = "Investigating…"; $("form").classList.add("busy");
+  let queue = Promise.resolve();
   try {
     const res = await fetch("/api/investigate", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({message:$("message").value})});
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Something went wrong.");
@@ -112,15 +204,16 @@ $("form").addEventListener("submit", async (event) => {
       const lines = buffer.split("\n"); buffer = lines.pop();
       for (const line of lines.filter(Boolean)) {
         const data = JSON.parse(line);
-        if (data.type === "step") addStep(data);
-        else if (data.type === "verdict") showVerdict(data);
-        else throw new Error(data.error);
+        if (data.type === "error") throw new Error(data.error);
+        queue = queue.then(() => data.type === "step" ? addStep(data) : (($("panel").className = "done"), ($("status").textContent = `${$("steps").children.length} checks complete`), showVerdict(data)));
       }
     }
+    await queue;
   } catch (error) {
-    $("verdict").replaceChildren(el("p", error.message)); $("verdict").hidden = false;
+    $("panel").className = "done"; $("status").textContent = "Stopped";
+    $("verdict").className = "suspicious"; $("verdict").replaceChildren(el("p", error.message)); $("verdict").hidden = false;
   } finally {
-    $("go").disabled = false; $("go").textContent = "Investigate";
+    $("go").disabled = false; $("golabel").textContent = "Investigate"; $("form").classList.remove("busy");
   }
 });
 </script>
