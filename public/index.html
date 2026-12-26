@@ -80,6 +80,16 @@ footer{margin-top:28px;text-align:center;color:#5d6470;font-size:12.5px;line-hei
 @keyframes spinborder{to{--a:360deg}}
 @keyframes drift{to{transform:translate3d(5vw,3vh,0) scale(1.12)}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+@media (prefers-color-scheme:light){
+:root{--bg:#f3f7ff;--card:#fff;--card2:#f2f5fc;--line:#dde4f1;--ink:#0d1424;--mute:#56627a;--accent:#2563ff;--bad:#e23348;--warn:#b87500;--ok:#0c9466}
+html{color-scheme:light}
+.go,.logo span{color:#fff}
+h1 em{background-image:linear-gradient(100deg,#2563ff,#59a3ff)}
+.composer{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(140deg,#c5d6ff,#e3e9f5 50%,#c5d6ff) border-box;box-shadow:0 24px 60px -30px rgba(30,70,170,.35)}
+.why{color:#2b3550}.actions li{background:#f3f6fd}.ring .track{stroke:#e9edf6}
+textarea::placeholder,.count,.meta,footer,#steps .url{color:#8791a8}
+body::after{background-image:linear-gradient(rgba(20,50,130,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(20,50,130,.05) 1px,transparent 1px)}
+}
 </style>
 </head>
 <body>
