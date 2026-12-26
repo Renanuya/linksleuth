@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { assertSafeUrl, followRedirects, isPublicAddress } from "../lib/safefetch.js";
-import { analyzeAddress, analyzeWording, extractLinks, registrableDomain, scoreFrom, verdictFor } from "../lib/tools.js";
+import { analyzeAddress, analyzeWording, extractLinks, formAsks, registrableDomain, scoreFrom, verdictFor } from "../lib/tools.js";
 
 test("private and metadata addresses are refused", async () => {
   for (const ip of ["127.0.0.1", "10.0.0.5", "169.254.169.254", "192.168.1.1", "::1", "fd00::1", "::ffff:127.0.0.1"])
@@ -35,4 +35,9 @@ test("a Turkish parcel scam scores as a scam, a calm message does not", () => {
 test("wording rules match whole words, not fragments", () => {
   assert.deepEqual(analyzeWording("PayPal coffee left for a moment").flags, []);
   assert.equal(analyzeWording("Please pay the fee").flags.length, 1);
+});
+
+test("only real form fields count as asking for data", () => {
+  assert.deepEqual(formAsks('<script>var cvc=1, cardNumber=2</script><input name="q" type="text">'), []);
+  assert.deepEqual(formAsks('<input type="password"><input autocomplete="cc-number">'), ["password", "bank card"]);
 });
