@@ -28,7 +28,7 @@ npm test
 npm run dev        # http://127.0.0.1:3217
 ```
 
-Without a model credential it runs in rule-based mode. Set `AI_GATEWAY_API_KEY` for the agent, or deploy on Vercel, where the built-in OIDC token is used. `AGENT_MODEL` selects the model.
+Without a model credential it runs in rule-based mode. Set `GROQ_API_KEY` (or `AI_GATEWAY_API_KEY`) for the agent. `AGENT_MODEL` selects the model.
 
 No dependencies.
 
@@ -41,7 +41,7 @@ No dependencies.
 
 ## Built during the hackathon, and AI disclosure
 
-Created from scratch on December 26–27, 2026. **The code, text and demo were written with heavy use of generative AI (Claude, by Anthropic)**, directed and submitted by [@Renanuya](https://github.com/Renanuya). The product itself calls a third-party language model through Vercel AI Gateway. Also submitted to more than one student hackathon running in the same period.
+Created from scratch on December 26–27, 2026. **The code, text and demo were written with heavy use of generative AI (Claude, by Anthropic)**, directed and submitted by [@Renanuya](https://github.com/Renanuya). The product itself calls a third-party language model through an OpenAI-compatible API (Groq or Vercel AI Gateway). Also submitted to more than one student hackathon running in the same period.
 
 ## License
 

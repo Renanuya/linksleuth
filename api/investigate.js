@@ -1,4 +1,4 @@
-import { investigate } from "../lib/agent.js";
+import { investigate, provider } from "../lib/agent.js";
 
 export const config = { maxDuration: 60 };
 
@@ -20,8 +20,8 @@ export default async function handler(req, res) {
   res.writeHead(200, { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" });
   const emit = (event) => res.write(JSON.stringify(event) + "\n");
   try {
-    const token = process.env.AI_GATEWAY_API_KEY || req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
-    emit({ type: "verdict", ...(await investigate(message, { token, emit })) });
+    const llm = provider(req.headers["x-vercel-oidc-token"]);
+    emit({ type: "verdict", ...(await investigate(message, { llm, emit })) });
   } catch (error) {
     console.error(error);
     emit({ type: "error", error: "The investigation failed. Try again." });
