@@ -2,7 +2,7 @@
 
 **Got a strange message? Don't tap it. Paste it.**
 
-Scam texts work because checking a link means opening it, and most people cannot tell `ptt-kargo-takip.top` from the real postal service. LinkSleuth is an AI investigator that opens the link for you, on a server, and shows the evidence in plain words.
+Scam texts work because checking a link means opening it, and most people cannot tell `usps-parcel-track.top` from the real postal service. LinkSleuth is an AI investigator that opens the link for you, on a server, and shows the evidence in plain words.
 
 Track: **AI + Cybersecurity** / Social Good.
 
